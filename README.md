@@ -2,7 +2,13 @@
 
 Учебный MVP техасского холдема один на один: игрок против бота. Приложение использует FastAPI, обычные HTML/CSS/ES6 без сборщика, JSON-профили и хранит состояние текущей партии и статистику в `localStorage`.
 
-## Запуск локально
+## Быстрый запуск
+
+Откройте опубликованную версию: **[Heads-up Poker](https://vibecode-project-eosin.vercel.app/)**. Устанавливать зависимости для игры онлайн не нужно.
+
+### Запуск локально
+
+В VS Code откройте терминал в корне проекта и выполните команды. Не открывайте `public/index.html` напрямую и не запускайте страницу через Live Server: для локальной игры FastAPI должен обслуживать и сайт, и `/api/*`.
 
 Требуется Python 3.11 или новее.
 
@@ -10,14 +16,25 @@
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m uvicorn api.index:app --reload
+python -m uvicorn api.index:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Откройте <http://127.0.0.1:8000>. Для запуска тестов:
+Оставьте терминал с сервером открытым и перейдите на <http://127.0.0.1:8000>.
+
+Проверка API:
+
+- [Состояние локального API](http://127.0.0.1:8000/api/health)
+- [Профили ботов локально](http://127.0.0.1:8000/api/profiles)
+
+Для запуска тестов откройте второй терминал в корне проекта, активируйте `.venv` и выполните:
 
 ```powershell
 python -m pytest -q
 ```
+
+### Если профили ботов не загружаются
+
+Проверьте, что [API профилей на Vercel](https://vibecode-project-eosin.vercel.app/api/profiles) открывается и возвращает JSON. Если сайт открыт локально, используйте именно <http://127.0.0.1:8000>, а не Live Server или `file://`. При HTTP 403 на опубликованном сайте проверьте настройки Vercel Deployment Protection и обновите страницу без кэша.
 
 ## Игровой процесс
 
@@ -62,7 +79,9 @@ python -m pytest -q
 
 ## Развёртывание в Vercel
 
-Импортируйте репозиторий в Vercel и используйте корень проекта как каталог приложения. Конфигурация `vercel.json` направляет `/api/*` в FastAPI-функцию, остальное — в каталог `public/`. Данные игры на сервере не записываются; список профилей читается из JSON-файла.
+Рабочий деплой: [https://vibecode-project-eosin.vercel.app/](https://vibecode-project-eosin.vercel.app/). API доступно по адресам [`/api/health`](https://vibecode-project-eosin.vercel.app/api/health) и [`/api/profiles`](https://vibecode-project-eosin.vercel.app/api/profiles).
+
+Чтобы опубликовать обновлённую версию, импортируйте репозиторий в Vercel и используйте корень проекта как каталог приложения. Конфигурация `vercel.json` направляет `/api/*` в FastAPI-функцию, остальное — в каталог `public/`. Данные игры на сервере не записываются; список профилей читается из JSON-файла.
 
 ## Ограничения
 
