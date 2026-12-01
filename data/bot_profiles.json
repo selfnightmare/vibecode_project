@@ -1,0 +1,22 @@
+{
+  "profiles": {
+    "cautious": {
+      "name": "Осторожный",
+      "description": "Предпочитает сильные руки и избегает лишнего риска.",
+      "aggression": 0.25,
+      "risk_tolerance": 0.2
+    },
+    "balanced": {
+      "name": "Сбалансированный",
+      "description": "Сочетает осторожную игру с возможностью блефа.",
+      "aggression": 0.5,
+      "risk_tolerance": 0.5
+    },
+    "aggressive": {
+      "name": "Агрессивный",
+      "description": "Чаще повышает ставки и готов принимать риск.",
+      "aggression": 0.8,
+      "risk_tolerance": 0.75
+    }
+  }
+}

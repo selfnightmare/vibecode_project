@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a19">
+    <meta
+      name="description"
+      content="Сыграйте в техасский холдем один на один против бота."
+    >
+    <title>Heads-up — покер один на один</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Heads-up — на главную">
+          <span class="brand-mark" aria-hidden="true">H</span>
+          <span class="brand-copy">
+            <span class="brand-name">heads<span>up</span></span>
+            <span class="brand-caption">POKER ROOM · 1 НА 1</span>
+          </span>
+        </a>
+        <div class="header-meta">
+          <span class="live-indicator" aria-hidden="true"></span>
+          <span>Игра против бота</span>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="intro" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">ТЕХАССКИЙ ХОЛДЕМ · РЕЖИМ 1 НА 1</p>
+            <h1 id="page-title">Твой стол.<br><span>Твои решения.</span></h1>
+          </div>
+          <p class="intro-note">
+            Одна колода. Два игрока. Проверь, насколько далеко заведёт тебя
+            стратегия.
+          </p>
+        </section>
+
+        <div class="workspace">
+          <aside class="setup-panel panel" aria-labelledby="setup-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">ПЕРЕД ИГРОЙ</p>
+                <h2 id="setup-title">Настрой стол</h2>
+              </div>
+              <span class="step-badge">01</span>
+            </div>
+
+            <form id="setup-form" class="setup-form">
+              <label class="field-label" for="player-name">Твоё имя</label>
+              <input
+                id="player-name"
+                name="player_name"
+                type="text"
+                maxlength="40"
+                autocomplete="nickname"
+                placeholder="Например, Alex"
+                required
+              >
+
+              <label class="field-label" for="profile-id">Стиль бота</label>
+              <div class="select-wrap">
+                <select id="profile-id" name="profile_id" required>
+                  <option value="balanced">Сбалансированный</option>
+                  <option value="cautious">Осторожный</option>
+                  <option value="aggressive">Агрессивный</option>
+                </select>
+                <span class="select-chevron" aria-hidden="true">⌄</span>
+              </div>
+              <p id="profile-description" class="field-hint">
+                Сочетает осторожную игру с возможностью блефа.
+              </p>
+
+              <label class="field-label" for="starting-stack">Стартовый стек</label>
+              <div class="number-field">
+                <input
+                  id="starting-stack"
+                  name="starting_stack"
+                  type="number"
+                  min="1"
+                  max="1000000"
+                  step="1"
+                  value="1000"
+                  required
+                >
+                <span class="number-suffix">фишек</span>
+              </div>
+
+              <button id="new-hand-button" class="button button-primary start-button" type="submit">
+                <span>Начать игру</span>
+                <span class="button-arrow" aria-hidden="true">↗</span>
+              </button>
+              <p id="setup-error" class="inline-error" role="alert" hidden></p>
+            </form>
+
+            <div class="panel-divider"></div>
+            <section class="stats" aria-labelledby="stats-title">
+              <div class="stats-heading">
+                <h3 id="stats-title">Твоя статистика</h3>
+                <span>ЭТА СЕССИЯ</span>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-item">
+                  <strong id="stats-games">0</strong>
+                  <span>раздач</span>
+                </div>
+                <div class="stat-item">
+                  <strong id="stats-wins">0</strong>
+                  <span>побед</span>
+                </div>
+                <div class="stat-item">
+                  <strong id="stats-win-rate">—</strong>
+                  <span>винрейт</span>
+                </div>
+              </div>
+            </section>
+          </aside>
+
+          <section class="game-panel panel" aria-labelledby="game-title">
+            <div class="game-heading">
+              <div>
+                <p class="eyebrow">СТОЛ № 01</p>
+                <h2 id="game-title">Heads-up table</h2>
+              </div>
+              <div class="game-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="game-status">Ожидание игры</span>
+              </div>
+            </div>
+
+            <div id="game-section" class="poker-table" aria-label="Покерный стол" hidden>
+              <div class="table-center">
+                <div class="table-pot">
+                  <span class="eyebrow">БАНК</span>
+                  <strong><span id="pot-value">0</span><span class="chip-unit">чипов</span></strong>
+                </div>
+                <div id="community-cards" class="card-row community-cards" aria-label="Общие карты"></div>
+                <p id="stage-label" class="table-stage">ПРЕ-ФЛОП</p>
+              </div>
+
+              <div class="player-seat bot-seat">
+                <div class="avatar bot-avatar" aria-hidden="true">B</div>
+                <div class="seat-copy">
+                  <strong>Бот <span class="seat-tag">AI</span></strong>
+                  <span><span id="bot-stack">1000</span> фишек</span>
+                </div>
+                <div id="bot-cards" class="card-row hole-cards" aria-label="Карты бота"></div>
+                <span id="bot-bet" class="seat-bet" hidden></span>
+              </div>
+
+              <div class="player-seat human-seat">
+                <div class="avatar human-avatar" aria-hidden="true">Я</div>
+                <div class="seat-copy">
+                  <strong id="player-label">Игрок</strong>
+                  <span><span id="player-stack">1000</span> фишек</span>
+                </div>
+                <div id="player-cards" class="card-row hole-cards" aria-label="Твои карты"></div>
+                <span id="player-bet" class="seat-bet" hidden></span>
+              </div>
+            </div>
+
+            <div id="empty-table" class="empty-table">
+              <div class="empty-emblem" aria-hidden="true">
+                <span>♠</span><span>♥</span><span>♦</span><span>♣</span>
+              </div>
+              <p class="empty-title">Место за столом свободно</p>
+              <p>Выбери стиль соперника и нажми «Начать игру».</p>
+            </div>
+
+            <div class="table-footer">
+              <p id="action-status" class="action-status" aria-live="polite">
+                Настрой игру, чтобы сесть за стол.
+              </p>
+              <div class="action-controls" id="action-controls" hidden>
+                <button id="fold-button" class="button button-quiet" type="button" data-action="fold">
+                  Сбросить
+                </button>
+                <button id="check-button" class="button button-secondary" type="button" data-action="check">
+                  Чек
+                </button>
+                <button id="call-button" class="button button-secondary" type="button" data-action="call">
+                  <span id="call-label">Колл</span>
+                </button>
+                <form id="raise-form" class="raise-form">
+                  <label class="visually-hidden" for="raise-amount">Сумма повышения</label>
+                  <input id="raise-amount" type="number" min="1" step="1" placeholder="Сумма" inputmode="numeric">
+                  <button class="button button-primary" type="submit">Повысить</button>
+                </form>
+              </div>
+              <div id="hand-result" class="hand-result" role="status" hidden></div>
+              <p id="action-error" class="inline-error" role="alert" hidden></p>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <span>HEADS UP POKER</span>
+        <span>Тренируйся. Думай. Играй.</span>
+      </footer>
+    </div>
+  </body>
+</html>
