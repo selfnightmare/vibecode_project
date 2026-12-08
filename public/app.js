@@ -26,6 +26,8 @@ const RANK_LABELS = {
 };
 
 const elements = {
+  workspace: document.querySelector(".workspace"),
+  setupDetails: document.querySelector("#setup-details"),
   setupForm: document.querySelector("#setup-form"),
   playerName: document.querySelector("#player-name"),
   profileId: document.querySelector("#profile-id"),
@@ -66,6 +68,10 @@ let gameState = null;
 let stats = { games: 0, wins: 0 };
 let gameSettings = { playerName: "", profileId: "balanced", startingStack: 1000 };
 let busy = false;
+
+function syncWorkspaceLayout() {
+  elements.workspace.classList.toggle("setup-collapsed", !elements.setupDetails.open);
+}
 
 function formatChips(amount) {
   return new Intl.NumberFormat("ru-RU").format(amount);
@@ -232,6 +238,8 @@ function restoreSession() {
     elements.playerName.value = gameSettings.playerName;
     elements.profileId.value = gameSettings.profileId;
     elements.startingStack.value = gameSettings.startingStack;
+    elements.setupDetails.open = false;
+    syncWorkspaceLayout();
     renderGame();
   } else if (stored.gameState) {
     showError(elements.setupError, "Сохранённая игра повреждена и не была загружена.");
@@ -418,6 +426,8 @@ async function startNewHand(event) {
       profileId: elements.profileId.value,
       startingStack,
     };
+    elements.setupDetails.open = false;
+    syncWorkspaceLayout();
     elements.actionStatus.textContent = "Твой ход. Чек или повышение — решай сам.";
     clearError(elements.actionError);
     elements.raiseAmount.value = "";
@@ -465,6 +475,7 @@ async function performAction(action, amount) {
 }
 
 elements.setupForm.addEventListener("submit", startNewHand);
+elements.setupDetails.addEventListener("toggle", syncWorkspaceLayout);
 elements.profileId.addEventListener("change", updateProfileDescription);
 elements.actionControls.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
@@ -488,4 +499,5 @@ elements.raiseForm.addEventListener("submit", (event) => {
 
 loadProfiles();
 restoreSession();
+syncWorkspaceLayout();
 renderStats();

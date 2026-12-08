@@ -48,82 +48,84 @@
 
         <div class="workspace">
           <aside class="setup-panel panel" aria-labelledby="setup-title">
-            <div class="panel-heading">
-              <div>
-                <p class="eyebrow">ПЕРЕД ИГРОЙ</p>
-                <h2 id="setup-title">Настрой стол</h2>
-              </div>
-              <span class="step-badge">01</span>
-            </div>
+            <details id="setup-details" class="setup-details" open>
+              <summary class="panel-heading">
+                <div>
+                  <p class="eyebrow">ПЕРЕД ИГРОЙ</p>
+                  <h2 id="setup-title">Настрой стол</h2>
+                </div>
+                <span class="step-badge" aria-hidden="true">01</span>
+              </summary>
 
-            <form id="setup-form" class="setup-form">
-              <label class="field-label" for="player-name">Твоё имя</label>
-              <input
-                id="player-name"
-                name="player_name"
-                type="text"
-                maxlength="40"
-                autocomplete="nickname"
-                placeholder="Например, Alex"
-                required
-              >
-
-              <label class="field-label" for="profile-id">Стиль бота</label>
-              <div class="select-wrap">
-                <select id="profile-id" name="profile_id" required>
-                  <option value="balanced">Сбалансированный</option>
-                  <option value="cautious">Осторожный</option>
-                  <option value="aggressive">Агрессивный</option>
-                </select>
-                <span class="select-chevron" aria-hidden="true">⌄</span>
-              </div>
-              <p id="profile-description" class="field-hint">
-                Сочетает осторожную игру с возможностью блефа.
-              </p>
-
-              <label class="field-label" for="starting-stack">Стартовый стек</label>
-              <div class="number-field">
+              <form id="setup-form" class="setup-form">
+                <label class="field-label" for="player-name">Твоё имя</label>
                 <input
-                  id="starting-stack"
-                  name="starting_stack"
-                  type="number"
-                  min="1"
-                  max="1000000"
-                  step="1"
-                  value="1000"
+                  id="player-name"
+                  name="player_name"
+                  type="text"
+                  maxlength="40"
+                  autocomplete="nickname"
+                  placeholder="Например, Alex"
                   required
                 >
-                <span class="number-suffix">фишек</span>
-              </div>
 
-              <button id="new-hand-button" class="button button-primary start-button" type="submit">
-                <span>Начать игру</span>
-                <span class="button-arrow" aria-hidden="true">↗</span>
-              </button>
-              <p id="setup-error" class="inline-error" role="alert" hidden></p>
-            </form>
+                <label class="field-label" for="profile-id">Стиль бота</label>
+                <div class="select-wrap">
+                  <select id="profile-id" name="profile_id" required>
+                    <option value="balanced">Сбалансированный</option>
+                    <option value="cautious">Осторожный</option>
+                    <option value="aggressive">Агрессивный</option>
+                  </select>
+                  <span class="select-chevron" aria-hidden="true">⌄</span>
+                </div>
+                <p id="profile-description" class="field-hint">
+                  Сочетает осторожную игру с возможностью блефа.
+                </p>
 
-            <div class="panel-divider"></div>
-            <section class="stats" aria-labelledby="stats-title">
-              <div class="stats-heading">
-                <h3 id="stats-title">Твоя статистика</h3>
-                <span>ЭТА СЕССИЯ</span>
-              </div>
-              <div class="stats-grid">
-                <div class="stat-item">
-                  <strong id="stats-games">0</strong>
-                  <span>раздач</span>
+                <label class="field-label" for="starting-stack">Стартовый стек</label>
+                <div class="number-field">
+                  <input
+                    id="starting-stack"
+                    name="starting_stack"
+                    type="number"
+                    min="1"
+                    max="1000000"
+                    step="1"
+                    value="1000"
+                    required
+                  >
+                  <span class="number-suffix">фишек</span>
                 </div>
-                <div class="stat-item">
-                  <strong id="stats-wins">0</strong>
-                  <span>побед</span>
+
+                <button id="new-hand-button" class="button button-primary start-button" type="submit">
+                  <span>Начать игру</span>
+                  <span class="button-arrow" aria-hidden="true">↗</span>
+                </button>
+                <p id="setup-error" class="inline-error" role="alert" hidden></p>
+              </form>
+
+              <div class="panel-divider"></div>
+              <section class="stats" aria-labelledby="stats-title">
+                <div class="stats-heading">
+                  <h3 id="stats-title">Твоя статистика</h3>
+                  <span>ЭТА СЕССИЯ</span>
                 </div>
-                <div class="stat-item">
-                  <strong id="stats-win-rate">—</strong>
-                  <span>винрейт</span>
+                <div class="stats-grid">
+                  <div class="stat-item">
+                    <strong id="stats-games">0</strong>
+                    <span>раздач</span>
+                  </div>
+                  <div class="stat-item">
+                    <strong id="stats-wins">0</strong>
+                    <span>побед</span>
+                  </div>
+                  <div class="stat-item">
+                    <strong id="stats-win-rate">—</strong>
+                    <span>винрейт</span>
+                  </div>
                 </div>
-              </div>
-            </section>
+              </section>
+            </details>
           </aside>
 
           <section class="game-panel panel" aria-labelledby="game-title">
