@@ -708,6 +708,7 @@ h1 span {
 
 .bot-seat {
   align-self: flex-end;
+  margin-right: clamp(24px, 6vw, 48px);
 }
 
 .human-seat {
