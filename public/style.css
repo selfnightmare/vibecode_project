@@ -56,7 +56,7 @@ summary:focus-visible {
 }
 
 .app-shell {
-  width: min(1200px, calc(100% - 64px));
+  width: min(1440px, calc(100% - 80px));
   margin: 0 auto;
 }
 
@@ -139,15 +139,15 @@ summary:focus-visible {
 }
 
 .main-content {
-  padding: 48px 0 54px;
+  padding: 56px 0 62px;
 }
 
 .intro {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 32px;
+  gap: 32px;
+  margin-bottom: 38px;
 }
 
 .eyebrow {
@@ -179,18 +179,18 @@ h1 span {
 }
 
 .intro-note {
-  max-width: 270px;
+  max-width: 320px;
   margin: 0 0 5px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(235px, 0.55fr) minmax(0, 2.2fr);
+  grid-template-columns: minmax(270px, 0.62fr) minmax(0, 2.2fr);
   align-items: stretch;
-  gap: 18px;
+  gap: 22px;
 }
 
 .workspace.setup-collapsed {
@@ -247,7 +247,7 @@ h1 span {
 
 .setup-panel {
   align-self: start;
-  padding: 24px 23px;
+  padding: 28px 26px;
 }
 
 .panel-heading,
@@ -530,11 +530,11 @@ h1 span {
 .game-panel {
   display: flex;
   flex-direction: column;
-  padding: 24px;
+  padding: 30px;
 }
 
 .game-heading {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .game-status {
@@ -542,7 +542,7 @@ h1 span {
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .status-dot {
@@ -560,12 +560,12 @@ h1 span {
 .poker-table {
   position: relative;
   width: 100%;
-  min-height: 470px;
+  min-height: 560px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  padding: 32px 42px;
+  padding: 38px 48px;
   border: 9px solid #264239;
   border-radius: 42% / 30%;
   background:
@@ -630,13 +630,13 @@ h1 span {
 }
 
 .community-cards {
-  min-height: 79px;
+  min-height: 88px;
 }
 
 .playing-card {
   position: relative;
-  width: 48px;
-  height: 69px;
+  width: 54px;
+  height: 77px;
   display: grid;
   align-content: space-between;
   padding: 6px 5px;
@@ -692,34 +692,35 @@ h1 span {
 }
 
 .player-seat {
-  position: relative;
+  position: absolute;
   z-index: 2;
+  left: 50%;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   width: fit-content;
-  min-width: 175px;
-  padding: 9px 11px;
+  min-width: 190px;
+  padding: 11px 13px;
   border: 1px solid rgba(222, 243, 218, 0.13);
   border-radius: 13px;
   background: rgba(15, 36, 29, 0.72);
   backdrop-filter: blur(8px);
+  transform: translateX(-50%);
 }
 
 .bot-seat {
-  align-self: flex-end;
-  margin-right: clamp(24px, 6vw, 48px);
+  top: 11%;
 }
 
 .human-seat {
-  align-self: flex-start;
+  bottom: 11%;
 }
 
 .avatar {
-  width: 31px;
-  height: 31px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .bot-avatar {
@@ -734,18 +735,18 @@ h1 span {
 
 .seat-copy {
   display: grid;
-  gap: 4px;
-  min-width: 78px;
+  gap: 5px;
+  min-width: 84px;
 }
 
 .seat-copy strong {
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
 .seat-copy > span {
   color: #b3c5b9;
-  font-size: 9px;
+  font-size: 10px;
   white-space: nowrap;
 }
 
@@ -757,13 +758,13 @@ h1 span {
 }
 
 .hole-cards {
-  gap: 3px;
+  gap: 4px;
   margin-left: auto;
 }
 
 .hole-cards .playing-card {
-  width: 34px;
-  height: 49px;
+  width: 38px;
+  height: 54px;
   padding: 4px 3px;
   border-radius: 4px;
 }
@@ -782,19 +783,20 @@ h1 span {
 
 .seat-bet {
   position: absolute;
-  top: 50%;
-  left: calc(100% + 15px);
-  padding: 5px 8px;
+  top: calc(100% + 8px);
+  left: 50%;
+  padding: 6px 9px;
   border-radius: 99px;
   background: rgba(16, 29, 24, 0.8);
   color: #e7f2e7;
-  font-size: 9px;
+  font-size: 10px;
   white-space: nowrap;
+  transform: translateX(-50%);
 }
 
 .human-seat .seat-bet {
-  right: calc(100% + 15px);
-  left: auto;
+  top: auto;
+  bottom: calc(100% + 8px);
 }
 
 .empty-table {
@@ -854,7 +856,7 @@ h1 span {
 .action-status {
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -920,7 +922,7 @@ h1 span {
 
 @media (max-width: 900px) {
   .app-shell {
-    width: min(760px, calc(100% - 40px));
+    width: min(820px, calc(100% - 40px));
   }
 
   .workspace {
@@ -962,13 +964,13 @@ h1 span {
   }
 
   .game-panel {
-    min-height: 580px;
+    min-height: 660px;
   }
 }
 
 @media (max-width: 600px) {
   .app-shell {
-    width: calc(100% - 28px);
+    width: calc(100% - 24px);
   }
 
   .site-header {
@@ -980,13 +982,13 @@ h1 span {
   }
 
   .main-content {
-    padding: 35px 0 38px;
+    padding: 32px 0 36px;
   }
 
   .intro {
     display: grid;
     gap: 15px;
-    margin-bottom: 24px;
+    margin-bottom: 22px;
   }
 
   h1 {
@@ -1001,7 +1003,7 @@ h1 span {
 
   .setup-panel,
   .game-panel {
-    padding: 19px 16px;
+    padding: 20px 14px;
   }
 
   .setup-panel {
@@ -1035,13 +1037,13 @@ h1 span {
   }
 
   .poker-table {
-    min-height: 430px;
+    min-height: 480px;
     padding: 24px 14px;
     border-width: 7px;
   }
 
   .workspace.setup-collapsed .poker-table {
-    min-height: 470px;
+    min-height: 500px;
   }
 
   .poker-table::before {
@@ -1049,36 +1051,50 @@ h1 span {
   }
 
   .playing-card {
-    width: 40px;
-    height: 59px;
+    width: 43px;
+    height: 62px;
   }
 
   .community-cards {
     gap: 4px;
-    min-height: 66px;
+    min-height: 72px;
   }
 
   .player-seat {
     min-width: 0;
-    gap: 7px;
+    max-width: calc(100% - 24px);
+    gap: 6px;
     padding: 7px;
   }
 
   .seat-copy {
-    min-width: 68px;
+    min-width: 0;
+  }
+
+  .seat-copy strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .hole-cards .playing-card {
-    width: 30px;
-    height: 44px;
+    width: 29px;
+    height: 43px;
+  }
+
+  .bot-seat {
+    top: 12%;
+  }
+
+  .human-seat {
+    bottom: 12%;
   }
 
   .seat-bet {
-    left: calc(100% + 7px);
+    top: calc(100% + 6px);
   }
 
   .human-seat .seat-bet {
-    right: calc(100% + 7px);
+    bottom: calc(100% + 6px);
   }
 
   .action-controls > .button {
