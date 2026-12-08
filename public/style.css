@@ -188,7 +188,7 @@ h1 span {
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(235px, 0.68fr) minmax(0, 2fr);
+  grid-template-columns: minmax(235px, 0.55fr) minmax(0, 2.2fr);
   align-items: stretch;
   gap: 18px;
 }
