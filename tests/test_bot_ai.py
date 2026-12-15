@@ -1,6 +1,6 @@
 import random
 
-from api.bot_ai import BotProfile, choose_action
+from api.bot_ai import BotProfile, choose_action, estimate_equity
 from api.poker_engine import Card
 
 
@@ -47,3 +47,28 @@ def test_aggressive_bot_can_raise_with_a_strong_made_hand() -> None:
 
     assert decision.action == "raise"
     assert 0 < decision.amount <= 100
+
+
+def test_equity_orders_representative_hands_by_win_probability() -> None:
+    premium = estimate_equity(
+        [Card(14, "clubs"), Card(14, "diamonds")],
+        [],
+        rng=random.Random(17),
+        simulations=2000,
+    )
+    weak = estimate_equity(
+        [Card(2, "clubs"), Card(7, "diamonds")],
+        [],
+        rng=random.Random(17),
+        simulations=2000,
+    )
+    made_trip = estimate_equity(
+        [Card(9, "clubs"), Card(9, "diamonds")],
+        [Card(9, "hearts"), Card(2, "spades"), Card(3, "clubs")],
+        rng=random.Random(17),
+        simulations=2000,
+    )
+
+    assert premium > 0.75
+    assert weak < 0.4
+    assert made_trip > 0.9

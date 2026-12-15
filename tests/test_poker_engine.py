@@ -3,6 +3,7 @@ import pytest
 from api.poker_engine import (
     Card,
     HandCategory,
+    allocate_two_player_pot,
     create_deck,
     deal_community_cards,
     deal_new_hand,
@@ -121,6 +122,14 @@ def test_community_cards_are_dealt_by_street() -> None:
 
     assert (len(flop), len(turn), len(river), len(deck)) == (3, 1, 1, 47)
     assert len(set(flop + turn + river)) == 5
+
+
+def test_two_player_pot_returns_uncalled_side_amount_to_larger_stack() -> None:
+    assert allocate_two_player_pot(100, 60, "player") == (160, 0)
+    assert allocate_two_player_pot(100, 60, "bot") == (40, 120)
+    assert allocate_two_player_pot(100, 60, "tie") == (100, 60)
+    assert allocate_two_player_pot(60, 100, "player") == (120, 40)
+    assert allocate_two_player_pot(60, 100, "bot") == (0, 160)
 
 
 @pytest.mark.parametrize(

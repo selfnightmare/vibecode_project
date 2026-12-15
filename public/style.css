@@ -691,6 +691,13 @@ h1 span {
   letter-spacing: 0.16em;
 }
 
+.table-blinds {
+  margin: 0;
+  color: rgba(228, 245, 228, 0.52);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
 .player-seat {
   position: absolute;
   z-index: 2;
@@ -1116,5 +1123,46 @@ h1 span {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  @media (max-width: 380px) {
+    .header-meta {
+      display: none;
+    }
+
+    .game-panel {
+      padding: 16px 10px;
+    }
+
+    .poker-table {
+      min-height: 450px;
+    }
+
+    .community-cards {
+      gap: 3px;
+    }
+
+    .playing-card {
+      width: 40px;
+      height: 58px;
+    }
+
+    .player-seat {
+      max-width: calc(100% - 12px);
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+    }
+
+    .hole-cards .playing-card {
+      width: 27px;
+      height: 40px;
+    }
+
+    .action-controls > .button {
+      padding: 0 10px;
+    }
   }
 }

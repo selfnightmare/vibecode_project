@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum
 from itertools import combinations
+from typing import Literal
 
 RANKS = tuple(range(2, 15))
 SUITS = ("clubs", "diamonds", "hearts", "spades")
@@ -105,6 +106,36 @@ def deal_community_cards(
     except KeyError as error:
         raise ValueError(f"Unknown community-card stage: {stage!r}") from error
     return deal_cards(deck, count)
+
+
+def allocate_two_player_pot(
+    player_contribution: int,
+    bot_contribution: int,
+    winner: Literal["player", "bot", "tie"],
+) -> tuple[int, int]:
+    """Allocate a heads-up pot, including the uncalled side portion."""
+    if player_contribution < 0 or bot_contribution < 0:
+        raise ValueError("Player and bot contributions cannot be negative.")
+    if player_contribution == 0 and bot_contribution == 0:
+        return 0, 0
+
+    main_pot = 2 * min(player_contribution, bot_contribution)
+    side_pot = abs(player_contribution - bot_contribution)
+    if winner == "player":
+        return (
+            main_pot + (side_pot if player_contribution > bot_contribution else 0),
+            side_pot if bot_contribution > player_contribution else 0,
+        )
+    if winner == "bot":
+        return (
+            side_pot if player_contribution > bot_contribution else 0,
+            main_pot + (side_pot if bot_contribution > player_contribution else 0),
+        )
+    if player_contribution > bot_contribution:
+        return side_pot + main_pot // 2, main_pot // 2
+    if bot_contribution > player_contribution:
+        return main_pot // 2, side_pot + main_pot // 2
+    return main_pot // 2, main_pot - main_pot // 2
 
 
 def evaluate_hand(cards: Sequence[Card]) -> HandRank:

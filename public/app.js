@@ -49,6 +49,7 @@ const elements = {
   botCards: document.querySelector("#bot-cards"),
   communityCards: document.querySelector("#community-cards"),
   stageLabel: document.querySelector("#stage-label"),
+  blindsLabel: document.querySelector("#blinds-label"),
   actionStatus: document.querySelector("#action-status"),
   actionControls: document.querySelector("#action-controls"),
   foldButton: document.querySelector("#fold-button"),
@@ -309,16 +310,21 @@ function updateActionControls() {
   const toCall = amountToCall();
   const canCall = toCall > 0 && gameState.player_stack > 0;
   const raiseCapacity = gameState.player_stack - toCall;
+  const minimumRaise = Math.max(
+    1,
+    gameState.minimum_raise || gameState.big_blind || 1,
+  );
   elements.foldButton.disabled = busy;
   elements.checkButton.disabled = busy || toCall > 0;
   elements.callButton.disabled = busy || !canCall;
   elements.callLabel.textContent = toCall
     ? `Колл ${formatChips(toCall)}`
     : "Колл";
-  elements.raiseAmount.min = "1";
+  elements.raiseAmount.min = String(minimumRaise);
   elements.raiseAmount.max = String(Math.max(0, raiseCapacity));
-  elements.raiseAmount.disabled = busy || raiseCapacity < 1;
-  elements.raiseForm.querySelector("button").disabled = busy || raiseCapacity < 1;
+  elements.raiseAmount.disabled = busy || raiseCapacity < minimumRaise;
+  elements.raiseForm.querySelector("button").disabled =
+    busy || raiseCapacity < minimumRaise;
 }
 
 function renderStats() {
@@ -346,6 +352,10 @@ function renderGame() {
     gameState.pot + gameState.player_bet + gameState.bot_bet,
   );
   elements.stageLabel.textContent = STAGE_LABELS[gameState.stage] || gameState.stage;
+  elements.blindsLabel.textContent =
+    gameState.small_blind && gameState.big_blind
+      ? `Блайнды ${formatChips(gameState.small_blind)} / ${formatChips(gameState.big_blind)}`
+      : "Блайнды не используются";
 
   renderCards(elements.communityCards, gameState.community_cards);
   renderCards(elements.playerCards, gameState.player_hole);
@@ -490,8 +500,16 @@ elements.raiseForm.addEventListener("submit", (event) => {
   }
   const amount = Number(elements.raiseAmount.value);
   const maxAmount = Number(elements.raiseAmount.max);
-  if (!Number.isInteger(amount) || amount < 1 || amount > maxAmount) {
-    showError(elements.actionError, `Сумма повышения должна быть от 1 до ${formatChips(maxAmount)}.`);
+  const minimumRaise = Number(elements.raiseAmount.min);
+  if (
+    !Number.isInteger(amount) ||
+    amount < minimumRaise ||
+    amount > maxAmount
+  ) {
+    showError(
+      elements.actionError,
+      `Сумма повышения должна быть от ${formatChips(minimumRaise)} до ${formatChips(maxAmount)}.`,
+    );
     return;
   }
   performAction("raise", amount);

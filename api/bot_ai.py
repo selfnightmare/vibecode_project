@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from api.poker_engine import Card, HandCategory, evaluate_hand
+from api.poker_engine import Card, create_deck, evaluate_hand
 
 BotAction = Literal["fold", "check", "call", "raise"]
 
@@ -42,7 +42,7 @@ def choose_action(
         return BotDecision("check" if to_call == 0 else "call", 0)
 
     random_source = rng if rng is not None else random.Random()
-    strength = _estimate_strength(hole_cards, community_cards)
+    strength = estimate_equity(hole_cards, community_cards, rng=random_source)
     if to_call:
         call_cost = min(to_call, stack)
         pot_odds = call_cost / max(pot + call_cost, 1)
@@ -62,34 +62,40 @@ def choose_action(
     return BotDecision("check")
 
 
-def _estimate_strength(
-    hole_cards: Sequence[Card], community_cards: Sequence[Card]
+def estimate_equity(
+    hole_cards: Sequence[Card],
+    community_cards: Sequence[Card],
+    rng: random.Random | None = None,
+    simulations: int = 750,
 ) -> float:
-    cards = [*hole_cards, *community_cards]
-    if len(cards) >= 5:
-        rank = evaluate_hand(cards)
-        category_strength = {
-            HandCategory.HIGH_CARD: 0.1,
-            HandCategory.ONE_PAIR: 0.28,
-            HandCategory.TWO_PAIR: 0.45,
-            HandCategory.THREE_OF_A_KIND: 0.6,
-            HandCategory.STRAIGHT: 0.7,
-            HandCategory.FLUSH: 0.8,
-            HandCategory.FULL_HOUSE: 0.88,
-            HandCategory.FOUR_OF_A_KIND: 0.95,
-            HandCategory.STRAIGHT_FLUSH: 0.98,
-            HandCategory.ROYAL_FLUSH: 1.0,
-        }
-        kicker_bonus = rank.tiebreakers[0] / 200 if rank.tiebreakers else 0
-        return min(1.0, category_strength[rank.category] + kicker_bonus)
+    """Estimate win probability by simulating unseen opponent and board cards."""
+    if len(hole_cards) != 2:
+        raise ValueError("The bot must have exactly two hole cards.")
+    if len(community_cards) > 5:
+        raise ValueError("A hand cannot contain more than five community cards.")
+    if isinstance(simulations, bool) or not isinstance(simulations, int) or simulations <= 0:
+        raise ValueError("Simulation count must be a positive integer.")
 
-    first, second = sorted((card.rank for card in hole_cards), reverse=True)
-    if first == second:
-        return 0.28 + first / 100
-    high_card_bonus = max(0, first - 10) * 0.015
-    suited_bonus = 0.035 if hole_cards[0].suit == hole_cards[1].suit else 0
-    connected_bonus = 0.025 if first - second <= 2 else 0
-    return min(0.35, 0.08 + high_card_bonus + suited_bonus + connected_bonus)
+    known_cards = [*hole_cards, *community_cards]
+    if len(set(known_cards)) != len(known_cards):
+        raise ValueError("Hole and community cards cannot contain duplicates.")
+    available_cards = [card for card in create_deck() if card not in known_cards]
+    missing_community = 5 - len(community_cards)
+    random_source = rng if rng is not None else random.Random()
+    wins = 0.0
+
+    for _ in range(simulations):
+        dealt = random_source.sample(available_cards, 2 + missing_community)
+        opponent_hole = dealt[:2]
+        board = [*community_cards, *dealt[2:]]
+        player_rank = evaluate_hand([*hole_cards, *board])
+        bot_rank = evaluate_hand([*opponent_hole, *board])
+        if player_rank > bot_rank:
+            wins += 1
+        elif player_rank == bot_rank:
+            wins += 0.5
+
+    return wins / simulations
 
 
 def _raise_size(available_stack: int, pot: int) -> int:

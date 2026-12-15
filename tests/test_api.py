@@ -37,6 +37,10 @@ def test_new_hand_is_reproducible_and_returns_complete_deck(client: TestClient) 
     assert len(first["player_hole"]) == len(first["bot_hole"]) == 2
     assert len(first["deck"]) == 48
     assert first["stage"] == "pre-flop"
+    assert first["player_bet"] == 10
+    assert first["bot_bet"] == 20
+    assert first["player_stack"] == 990
+    assert first["bot_stack"] == 980
 
 
 @pytest.mark.parametrize(
@@ -55,16 +59,36 @@ def test_new_hand_rejects_invalid_input(
     assert response.status_code == status_code
 
 
-def test_check_advances_preflop_to_flop(client: TestClient) -> None:
+def test_call_advances_preflop_to_flop(client: TestClient) -> None:
     state = start_hand(client)
 
-    response = client.post("/api/action", json={"state": state, "action": "check"})
+    response = client.post("/api/action", json={"state": state, "action": "call"})
 
     assert response.status_code == 200
     updated = response.json()["state"]
     assert updated["stage"] == "flop"
     assert len(updated["community_cards"]) == 3
     assert len(updated["deck"]) == 45
+    assert updated["pot"] == 40
+
+
+def test_saved_state_without_contribution_fields_is_compatible(
+    client: TestClient,
+) -> None:
+    state = start_hand(client)
+    call_response = client.post(
+        "/api/action", json={"state": state, "action": "call"}
+    )
+    state = call_response.json()["state"]
+    state.pop("player_contributions")
+    state.pop("bot_contributions")
+
+    response = client.post("/api/action", json={"state": state, "action": "check"})
+
+    assert response.status_code == 200
+    updated = response.json()["state"]
+    assert updated["player_contributions"] >= 20
+    assert updated["bot_contributions"] >= 20
 
 
 def test_all_in_call_runs_the_remaining_board_and_settles_chips(
@@ -74,7 +98,7 @@ def test_all_in_call_runs_the_remaining_board_and_settles_chips(
 
     response = client.post(
         "/api/action",
-        json={"state": state, "action": "raise", "amount": 20},
+        json={"state": state, "action": "call"},
     )
 
     assert response.status_code == 200
@@ -83,6 +107,18 @@ def test_all_in_call_runs_the_remaining_board_and_settles_chips(
     assert result["stage"] == "river"
     assert len(result["community_cards"]) == 5
     assert result["player_stack"] + result["bot_stack"] == 40
+
+
+def test_raise_below_minimum_is_rejected(client: TestClient) -> None:
+    state = start_hand(client)
+
+    response = client.post(
+        "/api/action",
+        json={"state": state, "action": "raise", "amount": 19},
+    )
+
+    assert response.status_code == 400
+    assert "at least 20" in response.json()["detail"]
 
 
 def test_illegal_check_and_oversized_raise_are_rejected(client: TestClient) -> None:

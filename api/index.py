@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, StrictInt, field_validator
 from api.bot_ai import BotDecision, BotProfile, choose_action
 from api.poker_engine import (
     Card,
+    allocate_two_player_pot,
     deal_community_cards,
     deal_new_hand,
     evaluate_hand,
@@ -21,6 +22,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PROFILE_FILE = PROJECT_ROOT / "data" / "bot_profiles.json"
 PUBLIC_DIRECTORY = PROJECT_ROOT / "public"
 DEFAULT_STACK = 1000
+SMALL_BLIND = 10
+BIG_BLIND = 20
 MAX_PLAYER_NAME_LENGTH = 40
 
 app = FastAPI(title="PvE Poker API", version="1.0.0")
@@ -83,6 +86,11 @@ class GameState(BaseModel):
     winner: Literal["player", "bot", "tie"] | None = None
     bot_seed: int | None = None
     actions_taken: StrictInt = Field(default=0, ge=0)
+    small_blind: StrictInt = Field(default=0, ge=0)
+    big_blind: StrictInt = Field(default=0, ge=0)
+    minimum_raise: StrictInt = Field(default=0, ge=0)
+    player_contributions: StrictInt = Field(default=0, ge=0)
+    bot_contributions: StrictInt = Field(default=0, ge=0)
 
     @field_validator("player_name")
     @classmethod
@@ -169,6 +177,10 @@ def new_hand(request: NewHandRequest) -> NewHandResponse:
         raise HTTPException(status_code=400, detail="Unknown bot profile.")
 
     player_cards, bot_cards, deck = deal_new_hand(seed=request.seed)
+    small_blind = min(SMALL_BLIND, request.starting_stack)
+    big_blind = min(BIG_BLIND, request.starting_stack)
+    player_stack = request.starting_stack - small_blind
+    bot_stack = request.starting_stack - big_blind
     state = GameState(
         player_name=request.player_name,
         profile_id=request.profile_id,
@@ -177,12 +189,18 @@ def new_hand(request: NewHandRequest) -> NewHandResponse:
         community_cards=[],
         deck=[CardModel.from_card(card) for card in deck],
         stage="pre-flop",
-        player_stack=request.starting_stack,
-        bot_stack=request.starting_stack,
+        player_stack=player_stack,
+        bot_stack=bot_stack,
         pot=0,
-        player_bet=0,
-        bot_bet=0,
+        player_bet=small_blind,
+        bot_bet=big_blind,
+        bot_acted=True,
         bot_seed=request.seed,
+        small_blind=small_blind,
+        big_blind=big_blind,
+        minimum_raise=big_blind,
+        player_contributions=small_blind,
+        bot_contributions=big_blind,
     )
     return NewHandResponse(
         state=state, bot_profile=available_profiles[request.profile_id]
@@ -194,6 +212,7 @@ def action(request: ActionRequest) -> ActionResponse:
     state = request.state.model_copy(deep=True)
     if state.status != "active" or state.turn != "player":
         raise HTTPException(status_code=400, detail="It is not the player's turn.")
+    _ensure_contribution_tracking(state)
 
     to_call = max(state.player_bet, state.bot_bet) - state.player_bet
     if request.action == "check" and to_call:
@@ -206,6 +225,13 @@ def action(request: ActionRequest) -> ActionResponse:
         raise HTTPException(status_code=400, detail="A raise amount is required.")
     if request.action != "raise" and request.amount is not None:
         raise HTTPException(status_code=400, detail="Only a raise accepts an amount.")
+    if request.action == "raise" and request.amount is not None:
+        minimum_raise = max(state.minimum_raise, state.big_blind, 1)
+        if request.amount < minimum_raise:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Raise must be at least {minimum_raise} chips.",
+            )
 
     if request.action == "fold":
         state.player_acted = True
@@ -222,6 +248,7 @@ def action(request: ActionRequest) -> ActionResponse:
         payment = min(to_call, state.player_stack)
         state.player_stack -= payment
         state.player_bet += payment
+        state.player_contributions += payment
         state.player_acted = True
     else:
         if request.amount is None:
@@ -233,8 +260,10 @@ def action(request: ActionRequest) -> ActionResponse:
             )
         state.player_stack -= payment
         state.player_bet += payment
+        state.player_contributions += payment
         state.player_acted = True
         state.bot_acted = False
+        state.minimum_raise = request.amount
 
     bot_action: str | None = None
     bot_amount = 0
@@ -301,24 +330,41 @@ def _play_bot_turn(state: GameState) -> tuple[str, int]:
         payment = min(to_call, state.bot_stack)
         state.bot_stack -= payment
         state.bot_bet += payment
+        state.bot_contributions += payment
         state.bot_acted = True
         return "call", payment
     if decision.action == "raise":
+        decision = BotDecision(
+            "raise",
+            max(decision.amount, state.minimum_raise, state.big_blind, 1),
+        )
         payment = to_call + decision.amount
         if payment > state.bot_stack or decision.amount <= 0:
             if to_call:
                 payment = min(to_call, state.bot_stack)
                 state.bot_stack -= payment
                 state.bot_bet += payment
+                state.bot_contributions += payment
                 state.bot_acted = True
                 return "call", payment
             state.bot_acted = True
             return "check", 0
         state.bot_stack -= payment
         state.bot_bet += payment
+        state.bot_contributions += payment
+        state.minimum_raise = max(state.minimum_raise, decision.amount)
         return "raise", max(0, payment - to_call)
     state.bot_acted = True
     return "check", 0
+
+
+def _ensure_contribution_tracking(state: GameState) -> None:
+    if state.player_contributions or state.bot_contributions:
+        return
+    if state.pot == 0 and state.player_bet == 0 and state.bot_bet == 0:
+        return
+    state.player_contributions = state.pot // 2 + state.player_bet
+    state.bot_contributions = state.pot - state.pot // 2 + state.bot_bet
 
 
 def _advance_street(state: GameState) -> None:
@@ -327,6 +373,7 @@ def _advance_street(state: GameState) -> None:
     state.bot_bet = 0
     state.player_acted = False
     state.bot_acted = False
+    state.minimum_raise = state.big_blind
 
     next_stage = {"pre-flop": "flop", "flop": "turn", "turn": "river"}
     if state.stage == "river":
@@ -343,23 +390,11 @@ def _advance_street(state: GameState) -> None:
 
 
 def _complete_all_in(state: GameState) -> None:
-    _refund_uncalled_bets(state)
     state.pot += state.player_bet + state.bot_bet
     state.player_bet = 0
     state.bot_bet = 0
     while state.status == "active":
         _advance_street(state)
-
-
-def _refund_uncalled_bets(state: GameState) -> None:
-    if state.player_bet > state.bot_bet:
-        refund = state.player_bet - state.bot_bet
-        state.player_bet -= refund
-        state.player_stack += refund
-    elif state.bot_bet > state.player_bet:
-        refund = state.bot_bet - state.player_bet
-        state.bot_bet -= refund
-        state.bot_stack += refund
 
 
 def _showdown(state: GameState) -> None:
@@ -380,18 +415,17 @@ def _showdown(state: GameState) -> None:
 
 
 def _finish_hand(state: GameState, winner: Literal["player", "bot", "tie"]) -> None:
-    _refund_uncalled_bets(state)
     total_pot = state.pot + state.player_bet + state.bot_bet
+    player_payout, bot_payout = allocate_two_player_pot(
+        state.player_contributions,
+        state.bot_contributions,
+        winner,
+    )
     state.pot = total_pot
     state.player_bet = 0
     state.bot_bet = 0
-    if winner == "player":
-        state.player_stack += total_pot
-    elif winner == "bot":
-        state.bot_stack += total_pot
-    else:
-        state.player_stack += total_pot // 2
-        state.bot_stack += total_pot - total_pot // 2
+    state.player_stack += player_payout
+    state.bot_stack += bot_payout
     state.winner = winner
     state.status = "complete"
     state.turn = "complete"
